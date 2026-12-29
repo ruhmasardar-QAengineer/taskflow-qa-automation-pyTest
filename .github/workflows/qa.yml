@@ -1,0 +1,52 @@
+name: QA pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:          # adds a "Run workflow" button
+  schedule:
+    - cron: "17 1 * * *"      # nightly, 01:17 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: playwright install --with-deps chromium
+      - run: pytest -m smoke --junitxml=reports/smoke.xml --tracing retain-on-failure --screenshot only-on-failure
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: smoke-report
+          path: |
+            reports/
+            test-results/
+
+  regression:
+    needs: smoke              # runs only if smoke passes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: playwright install --with-deps chromium
+      - run: pytest --junitxml=reports/regression.xml --tracing retain-on-failure --screenshot only-on-failure
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}   # keep the report even when tests fail
+        with:
+          name: regression-report
+          path: |
+            reports/
+            test-results/
