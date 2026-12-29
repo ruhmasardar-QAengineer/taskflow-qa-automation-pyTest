@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TaskFlow</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <h1>TaskFlow</h1>
+
+    <form id="login-form">
+      <label>Username <input name="username" autocomplete="username"></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password"></label>
+      <button>Log in</button>
+    </form>
+
+    <section id="board" hidden>
+      <button id="logout" type="button">Log out</button>
+      <form id="task-form">
+        <label>New task <input name="title"></label>
+        <label>Priority
+          <select name="priority">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+        </label>
+        <button>Add task</button>
+      </form>
+      <p data-testid="counter"></p>
+      <ul id="tasks"></ul>
+    </section>
+
+    <p role="alert" id="message"></p>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
